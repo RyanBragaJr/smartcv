@@ -1,0 +1,121 @@
+/* SmartCV: a mesma base escura do IMoney, com um azul-esverdeado (teal) de destaque */
+
+:root {
+  --fundo: #0e1116;
+  --superficie: #161b22;
+  --borda: rgba(255, 255, 255, 0.08);
+  --texto: #f5f7fa;
+  --texto-suave: #a8b3bf;
+  --destaque: #2dd4bf;
+  --vermelho: #ff6b61;
+
+  /* Fonte do sistema: San Francisco no Mac/iPhone, Segoe UI no Windows */
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* Títulos: quanto maior a letra, mais juntas elas ficam */
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.pagina {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.25rem;
+}
+
+.marca strong {
+  color: var(--destaque);
+}
+
+.chamada {
+  color: var(--texto-suave);
+  font-size: 1.125rem;
+}
+
+.lista {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--texto-suave);
+}
+
+.lista li::marker {
+  color: var(--destaque);
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.estado::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--texto-suave);
+}
+
+.estado-no-ar::before {
+  background: var(--destaque);
+}
+
+.estado-fora::before {
+  background: var(--vermelho);
+}
+
+.rodape {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--borda);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}

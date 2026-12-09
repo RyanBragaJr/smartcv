@@ -1,0 +1,11 @@
+# Sobe tudo com: docker compose up --build   e abra http://localhost:8091
+services:
+  api:
+    build: ./backend
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${SMARTCV_PORTA:-8091}:80" # só neste computador; troque a porta com SMARTCV_PORTA
+    depends_on:
+      - api

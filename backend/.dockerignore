@@ -1,0 +1,7 @@
+# Nada de chaves, currículos ou ambiente local dentro da imagem
+.venv
+.env
+*.pdf
+**/__pycache__
+.pytest_cache
+tests

@@ -1,0 +1,13 @@
+# Editor e sistema
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Chaves ficam só no .env, fora do git
+.env
+
+# Currículos são dados pessoais: nenhum PDF entra no git, só os fictícios dos testes
+*.pdf
+!backend/tests/fixtures/*.pdf

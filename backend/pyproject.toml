@@ -9,6 +9,7 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.165.0",
     "pydantic-settings>=2.16.3",
+    "pypdf>=7.3.1",
     "uvicorn[standard]>=0.55.0",
 ]
 

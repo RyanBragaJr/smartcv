@@ -7,7 +7,7 @@ Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você en
 - os problemas de formato que o ATS não lê (texto que não sai do PDF, duas colunas, seções faltando);
 - sugestões de reescrita que não inventam experiência.
 
-> Em construção. Etapa 1 de 4: o esqueleto (API, site, Docker e CI).
+> Em construção. Etapa 2 de 4: leitura do PDF e análise sem IA (palavras-chave, seções e formato).
 
 ## Como rodar
 

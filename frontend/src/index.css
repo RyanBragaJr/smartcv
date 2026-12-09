@@ -3,11 +3,16 @@
 :root {
   --fundo: #0e1116;
   --superficie: #161b22;
+  --superficie-2: #1f2630;
   --borda: rgba(255, 255, 255, 0.08);
+  --borda-forte: rgba(255, 255, 255, 0.16);
   --texto: #f5f7fa;
   --texto-suave: #a8b3bf;
   --destaque: #2dd4bf;
+  --destaque-suave: rgba(45, 212, 191, 0.12);
+  --amarelo: #fab219;
   --vermelho: #ff6b61;
+  --vermelho-suave: rgba(255, 107, 97, 0.12);
 
   /* Fonte do sistema: San Francisco no Mac/iPhone, Segoe UI no Windows */
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
@@ -39,14 +44,37 @@ h1 {
   text-wrap: balance;
 }
 
+h2,
+h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
 p,
 ul {
   margin: 0;
 }
 
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
 :focus-visible {
   outline: 2px solid var(--destaque);
   outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .pagina {
@@ -84,33 +112,155 @@ ul {
   color: var(--destaque);
 }
 
-.estado {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  justify-self: start;
-  padding: 0.35rem 0.85rem;
+/* Formulário */
+.formulario {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
   border: 1px solid var(--borda);
-  border-radius: 999px;
+  border-radius: 16px;
   background: var(--superficie);
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.campo small {
+  margin-bottom: 0.25rem;
   color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.campo textarea {
+  min-height: 10rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 10px;
+  background: var(--fundo);
+  font-weight: 400;
+  resize: vertical;
+}
+
+.campo input[type="file"] {
+  font-weight: 400;
+}
+
+.campo input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao {
+  justify-self: start;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--destaque);
+  color: #04201c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.erro {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--vermelho-suave);
+  color: var(--vermelho);
+}
+
+/* Resultado */
+.resultado {
+  display: grid;
+  gap: 0.75rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.resultado:focus {
+  outline: none;
+}
+
+.resultado h3 {
+  margin-top: 0.75rem;
+}
+
+.nota {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--texto-suave);
+}
+
+.nota strong {
+  font-size: 4rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota-alta strong {
+  color: var(--destaque);
+}
+
+.nota-media strong {
+  color: var(--amarelo);
+}
+
+.nota-baixa strong {
+  color: var(--vermelho);
+}
+
+.resumo {
+  color: var(--texto-suave);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.etiquetas li {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
   font-size: 0.875rem;
 }
 
-.estado::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--texto-suave);
+.etiquetas-faltando li {
+  border: 1px solid rgba(255, 107, 97, 0.4);
+  color: var(--vermelho);
 }
 
-.estado-no-ar::before {
-  background: var(--destaque);
+.etiquetas-encontradas li {
+  background: var(--destaque-suave);
+  color: var(--destaque);
 }
 
-.estado-fora::before {
-  background: var(--vermelho);
+.alertas {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  color: var(--texto-suave);
+}
+
+.alertas li::marker {
+  color: var(--amarelo);
 }
 
 .rodape {

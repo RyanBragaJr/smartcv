@@ -1,0 +1,2 @@
+# O PDF de exemplo é só texto ASCII: sem isto, o Git do Windows troca as quebras de linha e o PDF quebra
+*.pdf binary

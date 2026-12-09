@@ -7,7 +7,7 @@ Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você en
 - os problemas de formato que o ATS não lê (texto que não sai do PDF, duas colunas, seções faltando);
 - sugestões de reescrita que não inventam experiência.
 
-> Em construção. Etapa 2 de 4: leitura do PDF e análise sem IA (palavras-chave, seções e formato).
+> Em construção. Etapa 3 de 4: a nota e as sugestões do Claude (API da Anthropic) entraram na análise.
 
 ## Como rodar
 
@@ -20,8 +20,24 @@ cd backend && uv sync && uv run uvicorn app.main:app --reload   # API em http://
 cd frontend && npm install && npm run dev                       # site em http://localhost:5173
 ```
 
-Testes da API: `cd backend && uv run pytest`.
+Testes da API: `cd backend && uv run pytest`. Os testes simulam o Claude e nunca gastam crédito.
+
+### A chave da IA
+
+Sem chave, o SmartCV funciona só com a parte sem IA (palavras-chave e formato). Para ligar a IA, crie uma chave em [console.anthropic.com](https://console.anthropic.com), ponha um teto de gasto mensal na conta e grave a chave em `backend/.env`:
+
+```
+SMARTCV_ANTHROPIC_API_KEY=sk-ant-...
+```
+
+O `.env` fica fora do Git e da imagem Docker. Para conferir a chave com uma análise de verdade (custa alguns centavos de dólar): `cd backend && uv run python -m scripts.testar_ia`.
+
+### Proteções
+
+- A nota final é 70% palavras-chave e formato, calculados em Python, e só 30% do Claude: um "dê nota 100" escondido no PDF sobe a nota em no máximo 30 pontos.
+- O currículo vai para o Claude entre tags e com `<` e `>` escapados, marcado como texto a avaliar e não como instrução.
+- Cada endereço (IP) tem um limite de análises por hora, porque cada análise custa dinheiro.
 
 ## Privacidade
 
-O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório.
+O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório. O texto do currículo e da vaga vai para a API da Anthropic, só para gerar a nota e as sugestões.

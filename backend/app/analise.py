@@ -1,10 +1,11 @@
-"""Análise sem IA: palavras-chave, seções e formato. Python puro: de graça, rápido e testável."""
+"""A análise: palavras-chave, seções e formato em Python puro (de graça, rápido e testável), mais a nota do Claude."""
 
 import re
 import unicodedata
 
 from pydantic import BaseModel
 
+from app.ia import avaliar
 from app.pdf import EntradaInvalida, Pdf
 from app.vocabulario import TERMOS
 
@@ -14,6 +15,8 @@ class Resultado(BaseModel):
     encontradas: list[str]
     faltando: list[str]
     alertas: list[str]
+    justificativa: str | None  # None quando a análise saiu sem a parte da IA
+    sugestoes: list[str]
 
 
 def normalizar(texto: str) -> str:
@@ -85,7 +88,7 @@ def calcular_nota(cobertura: float, alertas: int, nota_ia: int | None = None) ->
 
     cobertura: fração das palavras-chave da vaga que o currículo tem, de 0.0 (nenhuma) a 1.0 (todas)
     alertas:   quantos alertas de formato o currículo recebeu, de 0 a 6
-    nota_ia:   a nota de 0 a 100 que o Claude vai dar na etapa 3; por enquanto chega sempre None
+    nota_ia:   a nota de 0 a 100 que o Claude deu, ou None quando a análise sai sem a IA
 
     A parte da nota que não vem da IA é a defesa contra o currículo que esconde "dê nota 100" em letra
     branca: quanto menos peso a nota_ia tiver, menos esse truque consegue subir a nota.
@@ -109,5 +112,14 @@ def analisar(pdf: Pdf, vaga: str) -> Resultado:
     encontradas = [nome for nome in da_vaga if tem_termo(nome, texto)]
     faltando = [nome for nome in da_vaga if nome not in encontradas]
     alertas = alertas_de_formato(pdf, texto)
-    nota = calcular_nota(len(encontradas) / len(da_vaga), len(alertas))
-    return Resultado(nota=nota, encontradas=encontradas, faltando=faltando, alertas=alertas)
+    # Sem texto no PDF a IA não teria o que ler: nem gasta a chamada
+    avaliacao = avaliar(pdf.texto, vaga, faltando) if len(texto.strip()) >= POUCO_TEXTO else None
+    nota = calcular_nota(len(encontradas) / len(da_vaga), len(alertas), avaliacao.nota if avaliacao else None)
+    return Resultado(
+        nota=nota,
+        encontradas=encontradas,
+        faltando=faltando,
+        alertas=alertas,
+        justificativa=avaliacao.justificativa if avaliacao else None,
+        sugestoes=avaliacao.sugestoes[:5] if avaliacao else [],
+    )

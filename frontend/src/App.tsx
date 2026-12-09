@@ -37,7 +37,7 @@ export default function App() {
       <h1>Seu currículo passa no filtro da vaga?</h1>
       <p className="chamada">
         Envie o currículo em PDF e cole a descrição da vaga. O SmartCV mostra a nota de compatibilidade, as
-        palavras-chave que faltam e o que o robô de triagem (ATS) não consegue ler.
+        palavras-chave que faltam, o que o robô de triagem (ATS) não consegue ler e o que mudar no texto.
       </p>
 
       <form className="formulario" onSubmit={enviar}>
@@ -64,7 +64,7 @@ export default function App() {
           />
         </label>
         <button type="submit" className="botao" disabled={analisando}>
-          {analisando ? "Analisando…" : "Analisar currículo"}
+          {analisando ? "Analisando… pode levar até um minuto" : "Analisar currículo"}
         </button>
       </form>
 
@@ -75,7 +75,10 @@ export default function App() {
       )}
       {resultado && <PainelResultado resultado={resultado} />}
 
-      <footer className="rodape">O PDF fica só na memória durante a análise. Nada é guardado.</footer>
+      <footer className="rodape">
+        O PDF fica só na memória durante a análise e nada é guardado. O texto do currículo e da vaga vai para a IA
+        da Anthropic, só para gerar a nota e as sugestões.
+      </footer>
     </main>
   );
 }

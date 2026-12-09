@@ -2,6 +2,9 @@
 services:
   api:
     build: ./backend
+    env_file: # a chave da Anthropic; o .dockerignore deixa o .env fora da imagem
+      - path: ./backend/.env
+        required: false # sem ele, a análise sai sem a parte da IA
 
   web:
     build: ./frontend

@@ -7,6 +7,8 @@ export type Resultado = {
   encontradas: string[];
   faltando: string[];
   alertas: string[];
+  justificativa: string | null; // null quando a análise saiu sem a parte da IA
+  sugestoes: string[];
 };
 
 /** O PDF vai em base64 dentro do JSON: assim a API recebe tudo na memória, sem gravar arquivo. */

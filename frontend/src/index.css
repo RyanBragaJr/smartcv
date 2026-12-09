@@ -263,6 +263,17 @@ textarea {
   color: var(--amarelo);
 }
 
+.sugestoes {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.sugestoes li::marker {
+  color: var(--destaque);
+  font-weight: 600;
+}
+
 .rodape {
   padding-top: 1.5rem;
   border-top: 1px solid var(--borda);

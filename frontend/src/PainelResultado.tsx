@@ -22,9 +22,9 @@ function Etiquetas({ titulo, itens, tipo }: { titulo: string; itens: string[]; t
   );
 }
 
-/** A nota, as palavras-chave e os alertas. Etapa 2: o básico; o acabamento vem na etapa 4. */
+/** A nota, a opinião da IA, as palavras-chave e os alertas. O acabamento vem na etapa 4. */
 export function PainelResultado({ resultado }: { resultado: Resultado }) {
-  const { nota, encontradas, faltando, alertas } = resultado;
+  const { nota, encontradas, faltando, alertas, justificativa, sugestoes } = resultado;
   const secao = useRef<HTMLElement>(null);
 
   // Leva o foco (e a tela) para o resultado novo, para quem usa leitor de tela e no celular
@@ -42,12 +42,24 @@ export function PainelResultado({ resultado }: { resultado: Resultado }) {
       <p className={`nota nota-${faixa(nota)}`}>
         <strong>{nota}</strong> <span>de 100</span>
       </p>
+      <p>{justificativa ?? "A IA não respondeu desta vez: a nota veio só das palavras-chave e do formato."}</p>
       <p className="resumo">
         O currículo tem {encontradas.length} de {encontradas.length + faltando.length} palavras-chave da vaga.
       </p>
 
       <Etiquetas titulo="Faltam no currículo" itens={faltando} tipo="faltando" />
       <Etiquetas titulo="Já estão no currículo" itens={encontradas} tipo="encontradas" />
+
+      {sugestoes.length > 0 && (
+        <>
+          <h3>O que mudar no currículo</h3>
+          <ol className="sugestoes">
+            {sugestoes.map((sugestao) => (
+              <li key={sugestao}>{sugestao}</li>
+            ))}
+          </ol>
+        </>
+      )}
 
       <h3>Formato para o ATS</h3>
       {alertas.length > 0 ? (

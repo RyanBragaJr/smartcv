@@ -2,7 +2,9 @@ import base64
 
 from fastapi.testclient import TestClient
 
-from app.analise import alertas_de_formato, normalizar, palavras_chave
+from app import analise, main
+from app.analise import alertas_de_formato, analisar, normalizar, palavras_chave
+from app.ia import Avaliacao
 from app.main import app
 from app.pdf import Pdf
 from tests.pdf_ficticio import CURRICULO_COMPLETO, criar_pdf, uma_coluna
@@ -58,6 +60,35 @@ def test_analisa_um_curriculo():
     assert resultado["faltando"] == ["AWS"]
     assert resultado["alertas"] == []
     assert 0 <= resultado["nota"] <= 100
+    assert resultado["justificativa"] is None  # sem chave nos testes, a análise sai sem a IA
+    assert resultado["sugestoes"] == []
+
+
+def test_nota_da_ia_entra_com_peso_e_sugestoes_vao_ate_cinco(monkeypatch):
+    sete = [f"Sugestão {n}" for n in range(1, 8)]
+    monkeypatch.setattr(analise, "avaliar", lambda *_: Avaliacao(nota=100, justificativa="Ótima.", sugestoes=sete))
+    texto = "\n".join(CURRICULO_COMPLETO)
+    resultado = analisar(Pdf(texto, 1, duas_colunas=False), VAGA)
+    assert resultado.nota == 88  # 5 de 6 palavras-chave (83) com 30% de peso para o 100 da IA
+    assert resultado.justificativa == "Ótima."
+    assert resultado.sugestoes == sete[:5]
+
+
+def test_pdf_sem_texto_nem_chama_a_ia(monkeypatch):
+    def nao_chame(*_):
+        raise AssertionError("chamou a IA com um PDF sem texto")
+
+    monkeypatch.setattr(analise, "avaliar", nao_chame)
+    assert analisar(Pdf("", 1, duas_colunas=False), VAGA).justificativa is None
+
+
+def test_limite_de_analises_por_ip(monkeypatch):
+    monkeypatch.setattr(main, "ANALISES_POR_JANELA", 2)
+    assert enviar(b"GIF89a").status_code == 422  # pedido recusado também conta: o PDF foi lido
+    assert enviar(b"GIF89a").status_code == 422
+    resposta = enviar(b"GIF89a")
+    assert resposta.status_code == 429
+    assert int(resposta.headers["Retry-After"]) > 0
 
 
 def test_api_recusa_o_que_nao_e_pdf():

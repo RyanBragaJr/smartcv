@@ -9,4 +9,4 @@ from app.config import config
 def sem_ia_de_verdade(monkeypatch):
     # Os testes nunca chamam a API da Anthropic (nem gastam), mesmo com a chave no .env
     monkeypatch.setattr(config, "anthropic_api_key", SecretStr(""))
-    main.analises_por_ip.clear()
+    main.pedidos_recentes.clear()

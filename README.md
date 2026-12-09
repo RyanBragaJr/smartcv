@@ -1,6 +1,6 @@
 # SmartCV
 
-Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você envia o PDF e cola a descrição da vaga, e o SmartCV devolve:
+Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você envia o PDF e cola a descrição da vaga (a página inteira com Ctrl+A serve, ou um print, que a IA transforma em texto), e o SmartCV devolve:
 
 - uma nota de 0 a 100 de compatibilidade, com o porquê;
 - as palavras-chave da vaga que o currículo tem e as que faltam;
@@ -36,8 +36,9 @@ O `.env` fica fora do Git e da imagem Docker. Para conferir a chave com uma aná
 
 - A nota final é 70% palavras-chave e formato, calculados em Python, e só 30% do Claude: um "dê nota 100" escondido no PDF sobe a nota em no máximo 30 pontos.
 - O currículo vai para o Claude entre tags e com `<` e `>` escapados, marcado como texto a avaliar e não como instrução.
-- Cada endereço (IP) tem um limite de análises por hora, porque cada análise custa dinheiro.
+- Cada endereço (IP) tem um limite de 10 análises e 10 prints por hora, porque cada chamada à IA custa dinheiro.
+- O print é lido pelo Claude Haiku, o modelo mais barato (menos de um décimo de centavo de dólar por print), e o tipo da imagem é conferido pelos primeiros bytes do arquivo.
 
 ## Privacidade
 
-O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório. O texto do currículo e da vaga vai para a API da Anthropic, só para gerar a nota e as sugestões.
+O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório. O texto do currículo, a vaga e o print vão para a API da Anthropic, só para gerar a nota, as sugestões e o texto da vaga.

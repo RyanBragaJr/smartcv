@@ -1,10 +1,17 @@
+import base64
 import json
 
 import anthropic
 import httpx2
 import pytest
 
-from app.ia import MODELO, Avaliacao, avaliar, montar_pedido
+from fastapi.testclient import TestClient
+
+from app.ia import MODELO, MODELO_PRINT, Avaliacao, avaliar, ler_vaga, montar_pedido
+from app.main import app
+from app.pdf import EntradaInvalida
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32  # só o começo de um PNG: a API é falsa, não precisa da imagem toda
 
 AVALIACAO = {"nota": 80, "justificativa": "Boa base em Python e SQL.", "sugestoes": ["um", "dois", "três"]}
 
@@ -72,3 +79,38 @@ def test_resposta_ruim_vira_analise_sem_ia(resposta):
 def test_sem_chave_nem_tenta():
     # A chave está vazia nos testes (conftest.py): sem cliente, nada sai daqui
     assert avaliar("Maria Exemplo, Python", "Vaga de Python", []) is None
+
+
+def test_le_o_texto_da_vaga_no_print():
+    cliente, pedidos = cliente_falso(resposta_da_api(json.dumps({"texto": "Estágio em Python. Requisitos: SQL"})))
+    assert ler_vaga(PNG, cliente) == "Estágio em Python. Requisitos: SQL"
+
+    pedido = pedidos[0]
+    assert pedido["model"] == MODELO_PRINT
+    imagem = pedido["messages"][0]["content"][0]
+    assert imagem["type"] == "image"
+    assert imagem["source"]["media_type"] == "image/png"  # pelo começo do arquivo, não pelo nome
+
+
+def test_print_que_nao_e_imagem_nem_chega_na_ia():
+    cliente, pedidos = cliente_falso(resposta_da_api("{}"))
+    with pytest.raises(EntradaInvalida, match="PNG, JPEG ou WebP"):
+        ler_vaga(b"%PDF-1.4 um pdf", cliente)
+    assert pedidos == []
+
+
+def enviar_print(imagem: bytes):
+    with TestClient(app) as cliente:
+        return cliente.post("/ler-vaga", json={"imagem": base64.b64encode(imagem).decode()})
+
+
+def test_rota_do_print_sem_chave_pede_o_texto():
+    resposta = enviar_print(PNG)
+    assert resposta.status_code == 503
+    assert "Cole o texto" in resposta.json()["detail"]
+
+
+def test_rota_do_print_recusa_o_que_nao_e_imagem():
+    resposta = enviar_print(b"GIF89a")
+    assert resposta.status_code == 422
+    assert "PNG, JPEG ou WebP" in resposta.json()["detail"]

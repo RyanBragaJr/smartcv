@@ -19,7 +19,7 @@ app = FastAPI(
         "as palavras-chave que faltam, os alertas de formato para o ATS e sugestões do Claude. "
         "Também lê o texto da vaga num print. Nada é guardado."
     ),
-    version="0.4.0",
+    version="0.5.0",
 )
 
 # Permite que o front-end (que roda em outro endereço) chame a API

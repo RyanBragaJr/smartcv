@@ -13,7 +13,12 @@ from app.pdf import EntradaInvalida
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32  # só o começo de um PNG: a API é falsa, não precisa da imagem toda
 
-AVALIACAO = {"nota": 80, "justificativa": "Boa base em Python e SQL.", "sugestoes": ["um", "dois", "três"]}
+AVALIACAO = {
+    "nota": 80,
+    "justificativa": "Boa base em Python e SQL.",
+    "sugestoes": ["um", "dois", "três"],
+    "prazo": "2026-12-20",
+}
 
 
 def resposta_da_api(texto: str) -> httpx2.Response:

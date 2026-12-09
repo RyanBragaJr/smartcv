@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from datetime import date
 
 from pydantic import BaseModel
 
@@ -17,6 +18,15 @@ class Resultado(BaseModel):
     alertas: list[str]
     justificativa: str | None  # None quando a análise saiu sem a parte da IA
     sugestoes: list[str]
+    prazo: date | None  # quando as inscrições encerram, se a vaga disser e a IA estiver ligada
+
+
+def ler_data(texto: str | None) -> date | None:
+    """A data AAAA-MM-DD que a IA escreveu, ou None se veio em outro formato."""
+    try:
+        return date.fromisoformat(texto) if texto else None
+    except ValueError:
+        return None
 
 
 def normalizar(texto: str) -> str:
@@ -122,4 +132,5 @@ def analisar(pdf: Pdf, vaga: str) -> Resultado:
         alertas=alertas,
         justificativa=avaliacao.justificativa if avaliacao else None,
         sugestoes=avaliacao.sugestoes[:5] if avaliacao else [],
+        prazo=ler_data(avaliacao.prazo) if avaliacao else None,
     )

@@ -3,6 +3,7 @@
 import base64
 import html
 import logging
+from datetime import date
 
 import anthropic
 from pydantic import BaseModel, Field, ValidationError
@@ -22,6 +23,8 @@ class Avaliacao(BaseModel):
     nota: int = Field(ge=0, le=100, description="O quanto o currículo atende à vaga, de 0 a 100")
     justificativa: str = Field(description="De 2 a 3 frases explicando a nota")
     sugestoes: list[str] = Field(description="De 3 a 5 mudanças concretas no texto do currículo")
+    # Texto e não date: um prazo em formato torto vira None lá na análise, sem descartar a avaliação inteira
+    prazo: str | None = Field(description="Quando as inscrições encerram, no formato AAAA-MM-DD; null se a vaga não disser")
 
 
 INSTRUCOES = """Você é um recrutador que revisa currículos para vagas de tecnologia no Brasil, de olho no \
@@ -37,7 +40,9 @@ Responda em português do Brasil:
 - sugestoes: de 3 a 5 mudanças concretas no currículo, da mais importante para a menos. Cada uma reescreve \
 ou reorganiza algo que JÁ está no currículo. Nunca invente experiência, empresa, curso, ferramenta ou número \
 que o currículo não mostra. Para um requisito que o currículo não tem, sugira citá-lo só se a pessoa de fato \
-tiver ("Se você já usou Docker, ...")."""
+tiver ("Se você já usou Docker, ...").
+- prazo: a data em que as inscrições da vaga encerram, no formato AAAA-MM-DD, só se a vaga disser isso com \
+todas as letras. A data de publicação não é prazo. Se a vaga não disser, null."""
 
 
 def montar_pedido(curriculo: str, vaga: str, faltando: list[str]) -> str:
@@ -46,7 +51,8 @@ def montar_pedido(curriculo: str, vaga: str, faltando: list[str]) -> str:
     return (
         f"<vaga>\n{html.escape(vaga, quote=False)}\n</vaga>\n\n"
         f"<curriculo>\n{html.escape(curriculo, quote=False)}\n</curriculo>\n\n"
-        f"Palavras-chave da vaga que o SmartCV não achou no currículo: {', '.join(faltando) or 'nenhuma'}."
+        f"Palavras-chave da vaga que o SmartCV não achou no currículo: {', '.join(faltando) or 'nenhuma'}.\n"
+        f"Hoje é {date.today().isoformat()}: use para completar o ano de um prazo escrito sem ano."
     )
 
 

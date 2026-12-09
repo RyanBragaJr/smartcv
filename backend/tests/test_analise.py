@@ -1,9 +1,10 @@
 import base64
+from datetime import date
 
 from fastapi.testclient import TestClient
 
 from app import analise, main
-from app.analise import alertas_de_formato, analisar, normalizar, palavras_chave
+from app.analise import alertas_de_formato, analisar, ler_data, normalizar, palavras_chave
 from app.ia import Avaliacao
 from app.main import app
 from app.pdf import Pdf
@@ -66,12 +67,21 @@ def test_analisa_um_curriculo():
 
 def test_nota_da_ia_entra_com_peso_e_sugestoes_vao_ate_cinco(monkeypatch):
     sete = [f"Sugestão {n}" for n in range(1, 8)]
-    monkeypatch.setattr(analise, "avaliar", lambda *_: Avaliacao(nota=100, justificativa="Ótima.", sugestoes=sete))
+    avaliacao = Avaliacao(nota=100, justificativa="Ótima.", sugestoes=sete, prazo="2026-12-20")
+    monkeypatch.setattr(analise, "avaliar", lambda *_: avaliacao)
     texto = "\n".join(CURRICULO_COMPLETO)
     resultado = analisar(Pdf(texto, 1, duas_colunas=False), VAGA)
     assert resultado.nota == 88  # 5 de 6 palavras-chave (83) com 30% de peso para o 100 da IA
     assert resultado.justificativa == "Ótima."
     assert resultado.sugestoes == sete[:5]
+    assert resultado.prazo == date(2026, 12, 20)
+
+
+def test_prazo_em_formato_torto_vira_none():
+    # A IA às vezes escreve a data como na vaga: melhor sem prazo do que com um prazo errado
+    assert ler_data("20/12/2026") is None
+    assert ler_data(None) is None
+    assert ler_data("2026-12-20") == date(2026, 12, 20)
 
 
 def test_pdf_sem_texto_nem_chama_a_ia(monkeypatch):

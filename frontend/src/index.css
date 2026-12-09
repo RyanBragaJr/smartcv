@@ -11,8 +11,11 @@
   --destaque: #2dd4bf;
   --destaque-suave: rgba(45, 212, 191, 0.12);
   --amarelo: #fab219;
+  --amarelo-suave: rgba(250, 178, 25, 0.12);
   --vermelho: #ff6b61;
   --vermelho-suave: rgba(255, 107, 97, 0.12);
+  --raio: 16px;
+  --raio-pequeno: 10px;
 
   /* Fonte do sistema: San Francisco no Mac/iPhone, Segoe UI no Windows */
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
@@ -33,6 +36,8 @@
 body {
   margin: 0;
   min-height: 100vh;
+  /* Um brilho teal bem fraco no alto da página, para o fundo não ficar chapado */
+  background: radial-gradient(56rem 28rem at 50% -8rem, rgba(45, 212, 191, 0.1), transparent 70%) no-repeat;
 }
 
 /* Títulos: quanto maior a letra, mais juntas elas ficam */
@@ -45,14 +50,16 @@ h1 {
 }
 
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
   font-size: 1.0625rem;
   letter-spacing: -0.01em;
 }
 
 p,
-ul {
+ul,
+ol {
   margin: 0;
 }
 
@@ -79,10 +86,10 @@ textarea {
 
 .pagina {
   display: grid;
-  gap: 1.5rem;
-  max-width: 40rem;
+  gap: 2rem;
+  max-width: 44rem;
   margin: 0 auto;
-  padding: 3rem 1.25rem;
+  padding: 2.5rem 1.25rem 3rem;
 }
 
 .marca {
@@ -96,89 +103,285 @@ textarea {
   color: var(--destaque);
 }
 
+/* Abertura: o que é o site e os 3 passos */
+.abertura {
+  display: grid;
+  gap: 1rem;
+}
+
 .chamada {
+  max-width: 36rem;
   color: var(--texto-suave);
   font-size: 1.125rem;
+  text-wrap: pretty;
 }
 
-.lista {
-  display: grid;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
+.passos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
   color: var(--texto-suave);
+  font-size: 0.9375rem;
 }
 
-.lista li::marker {
+.passos li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  counter-increment: passo;
+}
+
+.passos li::before,
+.numero,
+.sugestoes li::before {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--destaque-suave);
   color: var(--destaque);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
-/* Formulário */
-.formulario {
+.passos li::before {
+  content: counter(passo);
+}
+
+/* Cartões: o formulário e cada parte do resultado */
+.cartao {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
   padding: 1.5rem;
   border: 1px solid var(--borda);
-  border-radius: 16px;
+  border-radius: var(--raio);
   background: var(--superficie);
 }
 
-.campo {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 600;
+.formulario {
+  gap: 1.5rem;
 }
 
-.campo small {
-  margin-bottom: 0.25rem;
+.formulario-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.formulario-topo h2 {
+  font-size: 1.1875rem;
+}
+
+.etapa {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.etapa h3,
+.etapa h3 label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* A área do PDF: arrastar ou clicar */
+.soltar {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
+  border: 1.5px dashed var(--borda-forte);
+  border-radius: 12px;
+  background: var(--fundo);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+/* Sem isto, passar o arquivo por cima do texto dispara o dragleave e o destaque pisca */
+.soltar > * {
+  pointer-events: none;
+}
+
+.soltar strong {
+  overflow-wrap: anywhere;
+}
+
+.soltar span {
   color: var(--texto-suave);
   font-size: 0.875rem;
-  font-weight: 400;
 }
 
-.campo textarea {
-  min-height: 10rem;
+.soltar:hover,
+.soltar-ativo {
+  border-color: var(--destaque);
+  background: var(--destaque-suave);
+}
+
+.soltar-pronto {
+  border-style: solid;
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+.soltar:focus-within,
+.botao-secundario:focus-within {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.icone {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--texto-suave);
+}
+
+.soltar-pronto .icone {
+  color: var(--destaque);
+}
+
+.dica {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+kbd {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--borda-forte);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 0.8125em;
+}
+
+textarea {
+  width: 100%;
+  min-height: 9rem;
   padding: 0.75rem;
   border: 1px solid var(--borda-forte);
-  border-radius: 10px;
+  border-radius: var(--raio-pequeno);
   background: var(--fundo);
-  font-weight: 400;
   resize: vertical;
 }
 
-.campo input[type="file"] {
-  font-weight: 400;
+textarea::placeholder {
+  color: var(--texto-suave);
+  opacity: 0.7;
 }
 
-.campo input[type="file"]::file-selector-button {
-  margin-right: 0.75rem;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--borda-forte);
-  border-radius: 999px;
-  background: var(--superficie-2);
-  color: var(--texto);
-  font: inherit;
-  cursor: pointer;
+.linha-print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 
+.linha-print small {
+  flex: 1 1 14rem;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+/* Botões */
 .botao {
   justify-self: start;
-  padding: 0.7rem 1.4rem;
+  padding: 0.8rem 1.6rem;
   border: 0;
   border-radius: 999px;
   background: var(--destaque);
   color: #04201c;
   font-weight: 700;
   cursor: pointer;
+  transition: filter 160ms ease;
 }
 
-.botao:disabled {
+.botao:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.botao-secundario {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  background: var(--superficie-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-secundario:hover {
+  border-color: var(--destaque);
+}
+
+.botao-link {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--destaque);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.botao:disabled,
+.botao-link:disabled {
   opacity: 0.6;
   cursor: progress;
 }
 
+/* Enquanto a IA trabalha: uma barra que vai e volta */
+.carregando {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.carregando-barra {
+  position: relative;
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--superficie-2);
+}
+
+.carregando-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--destaque);
+  animation: deslizar 1.4s ease-in-out infinite;
+}
+
+@keyframes deslizar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
 .erro {
   padding: 0.75rem 1rem;
-  border-radius: 10px;
+  border-radius: var(--raio-pequeno);
   background: var(--vermelho-suave);
   color: var(--vermelho);
 }
@@ -186,7 +389,7 @@ textarea {
 /* Resultado */
 .resultado {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   scroll-margin-top: 1.5rem;
 }
 
@@ -194,38 +397,160 @@ textarea {
   outline: none;
 }
 
-.resultado h3 {
-  margin-top: 0.75rem;
+.destaque-nota {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
 }
 
-.nota {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+.nota-alta,
+.faixa-alta {
+  --cor-nota: var(--destaque);
+}
+
+.nota-media,
+.faixa-media {
+  --cor-nota: var(--amarelo);
+}
+
+.nota-baixa,
+.faixa-baixa {
+  --cor-nota: var(--vermelho);
+}
+
+.medidor {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.medidor svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* o arco começa no alto, como um relógio */
+}
+
+.medidor circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.medidor-trilho {
+  stroke: var(--superficie-2);
+}
+
+.medidor-arco {
+  stroke: var(--cor-nota);
+  stroke-linecap: round;
+  animation: encher 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes encher {
+  from {
+    stroke-dashoffset: var(--volta);
+  }
+}
+
+.medidor span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
   color: var(--texto-suave);
+  font-size: 0.75rem;
+  text-align: center;
 }
 
-.nota strong {
-  font-size: 4rem;
-  line-height: 1;
-  letter-spacing: -0.04em;
+.medidor strong {
+  color: var(--cor-nota);
+  font-size: 2.25rem;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
-.nota-alta strong {
+.faixa {
+  margin-bottom: 0.35rem;
+  color: var(--cor-nota);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.justificativa {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* O prazo da vaga: teal com tempo, amarelo quando está perto, apagado quando já fechou */
+.prazo {
+  gap: 0.35rem;
+  border-color: rgba(45, 212, 191, 0.35);
+  background: linear-gradient(var(--destaque-suave), var(--destaque-suave)), var(--superficie);
+}
+
+.prazo strong {
   color: var(--destaque);
 }
 
-.nota-media strong {
+.prazo-urgente {
+  border-color: rgba(250, 178, 25, 0.4);
+  background: linear-gradient(var(--amarelo-suave), var(--amarelo-suave)), var(--superficie);
+}
+
+.prazo-urgente strong {
   color: var(--amarelo);
 }
 
-.nota-baixa strong {
-  color: var(--vermelho);
+.prazo-fechado {
+  border-color: var(--borda);
+  background: var(--superficie);
 }
 
-.resumo {
+.prazo-fechado strong {
   color: var(--texto-suave);
+}
+
+.prazo p {
+  color: var(--texto-suave);
+}
+
+.cobertura {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cobertura-barra {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--superficie-2);
+}
+
+.cobertura-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--destaque);
+}
+
+.cobertura p {
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+.cobertura strong {
+  color: var(--texto);
+}
+
+.grupo-etiquetas {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.grupo-etiquetas h4 {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .etiquetas {
@@ -252,6 +577,31 @@ textarea {
   color: var(--destaque);
 }
 
+.sugestoes {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: sugestao;
+}
+
+.sugestoes li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--fundo);
+  counter-increment: sugestao;
+  line-height: 1.55;
+}
+
+.sugestoes li::before {
+  content: counter(sugestao);
+}
+
 .alertas {
   display: grid;
   gap: 0.5rem;
@@ -263,15 +613,8 @@ textarea {
   color: var(--amarelo);
 }
 
-.sugestoes {
-  display: grid;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
-}
-
-.sugestoes li::marker {
+.tudo-certo {
   color: var(--destaque);
-  font-weight: 600;
 }
 
 .rodape {
@@ -279,4 +622,33 @@ textarea {
   border-top: 1px solid var(--borda);
   color: var(--texto-suave);
   font-size: 0.875rem;
+}
+
+/* Celular: o anel da nota fica em cima do texto */
+@media (max-width: 30rem) {
+  .destaque-nota {
+    grid-template-columns: 1fr;
+  }
+
+  .cartao {
+    padding: 1.25rem;
+  }
+}
+
+/* Quem pediu menos movimento no sistema não vê o arco crescer nem a barra correr */
+@media (prefers-reduced-motion: reduce) {
+  .medidor-arco,
+  .carregando-barra::after {
+    animation: none;
+  }
+
+  .carregando-barra::after {
+    width: 100%;
+    opacity: 0.4;
+  }
+
+  .soltar,
+  .botao {
+    transition: none;
+  }
 }

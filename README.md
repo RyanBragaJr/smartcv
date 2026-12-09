@@ -5,9 +5,10 @@ Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você en
 - uma nota de 0 a 100 de compatibilidade, com o porquê;
 - as palavras-chave da vaga que o currículo tem e as que faltam;
 - os problemas de formato que o ATS não lê (texto que não sai do PDF, duas colunas, seções faltando);
-- sugestões de reescrita que não inventam experiência.
+- sugestões de reescrita que não inventam experiência;
+- quando a vaga diz até quando aceita inscrições, quantos dias faltam para estudar o que o currículo não tem.
 
-> Em construção. Etapa 3 de 4: a nota e as sugestões do Claude (API da Anthropic) entraram na análise.
+Quem só quer ver o SmartCV funcionando pode clicar em "Testar com um exemplo": ele analisa um currículo fictício (Maria Exemplo) contra uma vaga fictícia.
 
 ## Como rodar
 
@@ -24,7 +25,7 @@ Testes da API: `cd backend && uv run pytest`. Os testes simulam o Claude e nunca
 
 ### A chave da IA
 
-Sem chave, o SmartCV funciona só com a parte sem IA (palavras-chave e formato). Para ligar a IA, crie uma chave em [console.anthropic.com](https://console.anthropic.com), ponha um teto de gasto mensal na conta e grave a chave em `backend/.env`:
+Sem chave, o SmartCV funciona só com a parte sem IA (palavras-chave e formato). Para ligar a IA, crie uma chave em [console.anthropic.com](https://console.anthropic.com), ponha um teto de gasto mensal na conta (o daqui é de US$ 5: ao chegar nele, a IA para e o SmartCV segue sem ela) e grave a chave em `backend/.env`:
 
 ```
 SMARTCV_ANTHROPIC_API_KEY=sk-ant-...

@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 684 >>
+stream
+BT /F1 10 Tf 50 790 Td (Maria Exemplo) Tj ET
+BT /F1 10 Tf 50 774 Td (maria@example.com) Tj ET
+BT /F1 10 Tf 50 758 Td (Experiência) Tj ET
+BT /F1 10 Tf 50 742 Td (Estagiária de Desenvolvimento - Empresa Fictícia \(2025 - atual\)) Tj ET
+BT /F1 10 Tf 50 726 Td (APIs REST em Python com FastAPI e banco PostgreSQL) Tj ET
+BT /F1 10 Tf 50 710 Td (Painéis no Power BI e automações com Git e Docker) Tj ET
+BT /F1 10 Tf 50 694 Td (Formação) Tj ET
+BT /F1 10 Tf 50 678 Td (Engenharia de Software - Faculdade Exemplo \(2023 - 2027\)) Tj ET
+BT /F1 10 Tf 50 662 Td (Habilidades) Tj ET
+BT /F1 10 Tf 50 646 Td (Python, SQL, React, TypeScript) Tj ET
+BT /F1 10 Tf 50 630 Td (Inglês intermediário) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000976 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1073
+%%EOF

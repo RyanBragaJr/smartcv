@@ -11,6 +11,7 @@ export type Resultado = {
   alertas: string[];
   justificativa: string | null; // null quando a análise saiu sem a parte da IA
   sugestoes: string[];
+  prazo: string | null; // AAAA-MM-DD, quando a vaga diz até quando aceita inscrições
 };
 
 /** O arquivo vai em base64 dentro do JSON: assim a API recebe tudo na memória, sem gravar arquivo. */

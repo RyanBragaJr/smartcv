@@ -8,6 +8,7 @@ from app.analise import alertas_de_formato, analisar, ler_data, normalizar, pala
 from app.ia import Avaliacao
 from app.main import app
 from app.pdf import Pdf
+from app.vocabulario import ESTUDO, TERMOS
 from tests.pdf_ficticio import CURRICULO_COMPLETO, criar_pdf, uma_coluna
 
 VAGA = """Estágio em Desenvolvimento.
@@ -59,10 +60,17 @@ def test_analisa_um_curriculo():
     resultado = resposta.json()
     assert resultado["encontradas"] == ["Python", "SQL", "Docker", "Git", "Inglês"]
     assert resultado["faltando"] == ["AWS"]
+    assert resultado["estudar"] == {"AWS": ESTUDO["AWS"]}  # só o que falta ganha link
     assert resultado["alertas"] == []
     assert 0 <= resultado["nota"] <= 100
     assert resultado["justificativa"] is None  # sem chave nos testes, a análise sai sem a IA
     assert resultado["sugestoes"] == []
+
+
+def test_todo_link_de_estudo_e_de_um_termo_conhecido():
+    # Um nome escrito diferente do TERMOS ("Golang" x "Go") nunca acharia o link
+    assert set(ESTUDO) <= set(TERMOS)
+    assert all(link.startswith("https://") for link in ESTUDO.values())
 
 
 def test_nota_da_ia_entra_com_peso_e_sugestoes_vao_ate_cinco(monkeypatch):

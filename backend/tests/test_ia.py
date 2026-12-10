@@ -68,6 +68,18 @@ def test_curriculo_nao_consegue_fechar_a_tag():
 
 
 @pytest.mark.parametrize(
+    "telefone", ["(11) 91234-5678", "+55 11 91234-5678", "11912345678", "11 9 1234-5678", "(11) 3456-7890"]
+)
+def test_telefone_e_email_nao_vao_para_a_ia(telefone):
+    curriculo = f"Maria Exemplo | maria.exemplo+cv@example.com | {telefone}\nFaculdade Exemplo (2023 - 2027), 2024-2025"
+    pedido = montar_pedido(curriculo, "Vaga de Python", [])
+    assert "example.com" not in pedido
+    assert "1234" not in pedido and "3456" not in pedido
+    assert "[e-mail] | [telefone]" in pedido
+    assert "(2023 - 2027), 2024-2025" in pedido  # os anos do currículo continuam lá
+
+
+@pytest.mark.parametrize(
     "resposta",
     [
         resposta_da_api(json.dumps({**AVALIACAO, "nota": 1000})),  # passaria do teto de 30 pontos da IA

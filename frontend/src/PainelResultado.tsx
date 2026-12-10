@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import type { Resultado } from "./api";
+import { faixa, type Resultado } from "./api";
 
 const DIAS_URGENTE = 7; // a partir daqui o aviso de prazo fica amarelo
 const DIA = 86_400_000;
@@ -11,11 +11,6 @@ const FAIXAS = {
   baixa: "Precisa de ajustes antes de enviar",
 };
 
-function faixa(nota: number): keyof typeof FAIXAS {
-  if (nota >= 70) return "alta";
-  if (nota >= 40) return "media";
-  return "baixa";
-}
 
 /** "Docker, AWS e Scrum", do jeito que se fala. */
 function emLista(itens: string[]) {
@@ -89,23 +84,75 @@ function AvisoPrazo({ prazo, faltando }: { prazo: string; faltando: string[] }) 
   );
 }
 
-function Etiquetas({ titulo, itens, tipo }: { titulo: string; itens: string[]; tipo: "faltando" | "encontradas" }) {
+type PropsEtiquetas = { titulo: string; itens: string[]; tipo: "faltando" | "encontradas"; links?: Record<string, string> };
+
+function Etiquetas({ titulo, itens, tipo, links = {} }: PropsEtiquetas) {
   if (itens.length === 0) return null;
   return (
     <div className="grupo-etiquetas">
       <h4>{titulo}</h4>
       <ul className={`etiquetas etiquetas-${tipo}`}>
         {itens.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>
+            {links[item] ? (
+              <a href={links[item]} target="_blank" rel="noopener noreferrer">
+                {item}
+                <span className="sr-only"> (material gratuito para estudar, abre em outra aba)</span>
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            ) : (
+              item
+            )}
+          </li>
         ))}
       </ul>
     </div>
   );
 }
 
+/** O texto que vai para a área de transferência: as sugestões e o que estudar, para colar no Docs. */
+function textoParaCopiar({ sugestoes, faltando, estudar }: Resultado) {
+  const linhas = ["O que mudar no currículo (SmartCV)", ...sugestoes.map((sugestao, i) => `${i + 1}. ${sugestao}`)];
+  if (faltando.length > 0) linhas.push("", `Palavras-chave que faltam: ${emLista(faltando)}`);
+  for (const [termo, link] of Object.entries(estudar)) linhas.push(`- ${termo}: ${link}`);
+  return linhas.join("\n");
+}
+
+function BotaoCopiar({ texto }: { texto: string }) {
+  const [estado, setEstado] = useState<"" | "copiado" | "falhou">("");
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setEstado("copiado");
+    } catch {
+      setEstado("falhou"); // o navegador só deixa copiar em https ou no próprio computador
+    }
+    setTimeout(() => setEstado(""), 2500);
+  }
+
+  return (
+    <button type="button" className="botao-secundario" onClick={copiar} aria-live="polite">
+      {estado === "copiado" ? "Copiado!" : estado === "falhou" ? "Não deu para copiar" : "Copiar sugestões"}
+    </button>
+  );
+}
+
+/** "Subiu 7 pontos" desde a última análise da mesma vaga: dá para ver o ajuste no currículo funcionando. */
+function Evolucao({ nota, anterior }: { nota: number; anterior: number }) {
+  const diferenca = nota - anterior;
+  if (diferenca === 0) return <p className="evolucao">Mesma nota da última análise desta vaga.</p>;
+  const pontos = Math.abs(diferenca) === 1 ? "1 ponto" : `${Math.abs(diferenca)} pontos`;
+  return (
+    <p className={`evolucao ${diferenca > 0 ? "evolucao-subiu" : "evolucao-caiu"}`}>
+      {diferenca > 0 ? `Subiu ${pontos}` : `Caiu ${pontos}`} desde a última análise desta vaga (era {anterior}).
+    </p>
+  );
+}
+
 /** A nota, a opinião da IA, o prazo, as palavras-chave, as sugestões e o formato, cada um no seu cartão. */
-export function PainelResultado({ resultado }: { resultado: Resultado }) {
-  const { nota, encontradas, faltando, alertas, justificativa, sugestoes, prazo } = resultado;
+export function PainelResultado({ resultado, notaAnterior }: { resultado: Resultado; notaAnterior: number | null }) {
+  const { nota, encontradas, faltando, alertas, justificativa, sugestoes, prazo, estudar } = resultado;
   const total = encontradas.length + faltando.length;
   const secao = useRef<HTMLElement>(null);
 
@@ -130,6 +177,7 @@ export function PainelResultado({ resultado }: { resultado: Resultado }) {
           <p className="justificativa">
             {justificativa ?? "A IA não respondeu desta vez: a nota veio só das palavras-chave e do formato."}
           </p>
+          {notaAnterior !== null && <Evolucao nota={nota} anterior={notaAnterior} />}
         </div>
       </div>
 
@@ -145,13 +193,19 @@ export function PainelResultado({ resultado }: { resultado: Resultado }) {
             O currículo tem <strong>{encontradas.length}</strong> de {total}
           </p>
         </div>
-        <Etiquetas titulo="Faltam no currículo" itens={faltando} tipo="faltando" />
+        <Etiquetas titulo="Faltam no currículo" itens={faltando} tipo="faltando" links={estudar} />
+        {Object.keys(estudar).length > 0 && (
+          <p className="dica">As palavras com ↗ levam a um material gratuito e oficial para estudar.</p>
+        )}
         <Etiquetas titulo="Já estão no currículo" itens={encontradas} tipo="encontradas" />
       </div>
 
       {sugestoes.length > 0 && (
         <div className="cartao">
-          <h3>O que mudar no currículo</h3>
+          <div className="cartao-topo">
+            <h3>O que mudar no currículo</h3>
+            <BotaoCopiar texto={textoParaCopiar(resultado)} />
+          </div>
           <ol className="sugestoes">
             {sugestoes.map((sugestao) => (
               <li key={sugestao}>{sugestao}</li>

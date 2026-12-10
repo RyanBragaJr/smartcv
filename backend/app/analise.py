@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from app.ia import avaliar
 from app.pdf import EntradaInvalida, Pdf
-from app.vocabulario import TERMOS
+from app.vocabulario import ESTUDO, TERMOS
 
 
 class Resultado(BaseModel):
@@ -19,6 +19,7 @@ class Resultado(BaseModel):
     justificativa: str | None  # None quando a análise saiu sem a parte da IA
     sugestoes: list[str]
     prazo: date | None  # quando as inscrições encerram, se a vaga disser e a IA estiver ligada
+    estudar: dict[str, str]  # palavra-chave que falta -> material gratuito para aprender
 
 
 def ler_data(texto: str | None) -> date | None:
@@ -129,6 +130,7 @@ def analisar(pdf: Pdf, vaga: str) -> Resultado:
         nota=nota,
         encontradas=encontradas,
         faltando=faltando,
+        estudar={termo: ESTUDO[termo] for termo in faltando if termo in ESTUDO},
         alertas=alertas,
         justificativa=avaliacao.justificativa if avaliacao else None,
         sugestoes=avaliacao.sugestoes[:5] if avaliacao else [],

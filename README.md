@@ -6,7 +6,8 @@ Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você en
 - as palavras-chave da vaga que o currículo tem e as que faltam;
 - os problemas de formato que o ATS não lê (texto que não sai do PDF, duas colunas, seções faltando);
 - sugestões de reescrita que não inventam experiência;
-- quando a vaga diz até quando aceita inscrições, quantos dias faltam para estudar o que o currículo não tem.
+- quando a vaga diz até quando aceita inscrições, quantos dias faltam para estudar o que o currículo não tem, com um link para material gratuito e oficial de cada palavra-chave que falta;
+- as últimas 5 análises (guardadas só no navegador), para ver a nota subir depois de ajustar o currículo, e um botão para copiar as sugestões.
 
 Quem só quer ver o SmartCV funcionando pode clicar em "Testar com um exemplo": ele analisa um currículo fictício (Maria Exemplo) contra uma vaga fictícia.
 
@@ -42,4 +43,4 @@ O `.env` fica fora do Git e da imagem Docker. Para conferir a chave com uma aná
 
 ## Privacidade
 
-O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório. O texto do currículo, a vaga e o print vão para a API da Anthropic, só para gerar a nota, as sugestões e o texto da vaga.
+O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório. O texto do currículo, a vaga e o print vão para a API da Anthropic, só para gerar a nota, as sugestões e o texto da vaga. Antes disso, o e-mail e o telefone do currículo são trocados por `[e-mail]` e `[telefone]`: a IA não precisa deles para avaliar. O histórico das análises fica no `localStorage` do navegador de quem usa, com um botão para apagar.

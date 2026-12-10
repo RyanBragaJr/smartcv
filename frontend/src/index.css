@@ -167,7 +167,8 @@ textarea {
   gap: 1.5rem;
 }
 
-.formulario-topo {
+.formulario-topo,
+.cartao-topo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -481,6 +482,21 @@ textarea::placeholder {
   text-wrap: pretty;
 }
 
+.evolucao {
+  margin-top: 0.6rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.evolucao-subiu {
+  color: var(--destaque);
+}
+
+.evolucao-caiu {
+  color: var(--vermelho);
+}
+
 /* O prazo da vaga: teal com tempo, amarelo quando está perto, apagado quando já fechou */
 .prazo {
   gap: 0.35rem;
@@ -575,6 +591,63 @@ textarea::placeholder {
 .etiquetas-encontradas li {
   background: var(--destaque-suave);
   color: var(--destaque);
+}
+
+.etiquetas a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.etiquetas-faltando li:has(a):hover {
+  background: var(--vermelho-suave);
+}
+
+/* Histórico: a nota numa bolinha colorida, a vaga e o arquivo ao lado */
+.historico {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.historico li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.historico-nota {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid var(--cor-nota);
+  border-radius: 999px;
+  color: var(--cor-nota);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.historico-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.historico-texto strong {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historico-texto small {
+  overflow: hidden;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sugestoes {

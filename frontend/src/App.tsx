@@ -2,7 +2,9 @@ import { useState, type ChangeEvent, type ClipboardEvent, type DragEvent, type S
 
 import { MAXIMO_VAGA, analisar, lerPrint, type Resultado } from "./api";
 import { curriculoDeExemplo, vagaDeExemplo } from "./exemplo";
+import { apagarHistorico, guardarAnalise, lerHistorico, tituloDaVaga } from "./historico";
 import { PainelResultado } from "./PainelResultado";
+import { UltimasAnalises } from "./UltimasAnalises";
 
 function IconeDocumento() {
   return (
@@ -67,12 +69,19 @@ export default function App() {
   const [aviso, setAviso] = useState("");
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [notaAnterior, setNotaAnterior] = useState<number | null>(null);
+  const [historico, setHistorico] = useState(lerHistorico);
 
   async function rodarAnalise(curriculo: File, textoDaVaga: string) {
     setAnalisando(true);
     setErro("");
     try {
-      setResultado(await analisar(curriculo, textoDaVaga));
+      const novo = await analisar(curriculo, textoDaVaga);
+      const vaga = tituloDaVaga(textoDaVaga);
+      // Procura a anterior antes de guardar a nova, senão a "anterior" seria ela mesma
+      setNotaAnterior(lerHistorico().find((item) => item.vaga === vaga)?.nota ?? null);
+      setHistorico(guardarAnalise({ quando: new Date().toISOString(), nota: novo.nota, vaga, arquivo: curriculo.name }));
+      setResultado(novo);
     } catch (falha) {
       setResultado(null);
       setErro(falha instanceof Error ? falha.message : "Não foi possível analisar. Tente de novo.");
@@ -226,11 +235,19 @@ export default function App() {
           {erro}
         </p>
       )}
-      {resultado && <PainelResultado resultado={resultado} />}
+      {resultado && <PainelResultado resultado={resultado} notaAnterior={notaAnterior} />}
+      <UltimasAnalises
+        itens={historico}
+        aoApagar={() => {
+          apagarHistorico();
+          setHistorico([]);
+        }}
+      />
 
       <footer className="rodape">
-        O PDF e o print ficam só na memória durante a análise e nada é guardado. O texto do currículo, a vaga e o
-        print vão para a IA da Anthropic, só para gerar a nota, as sugestões e o texto da vaga.
+        O PDF e o print ficam só na memória durante a análise, e o servidor não guarda nada (o histórico fica só
+        neste navegador). O texto do currículo, sem e-mail e telefone, a vaga e o print vão para a IA da Anthropic,
+        só para gerar a nota, as sugestões e o texto da vaga.
       </footer>
     </main>
   );

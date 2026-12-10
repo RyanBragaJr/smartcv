@@ -12,7 +12,15 @@ export type Resultado = {
   justificativa: string | null; // null quando a análise saiu sem a parte da IA
   sugestoes: string[];
   prazo: string | null; // AAAA-MM-DD, quando a vaga diz até quando aceita inscrições
+  estudar: Record<string, string>; // palavra-chave que falta -> material gratuito para aprender
 };
+
+/** A cor da nota: teal de 70 para cima, amarelo de 40 a 69, vermelho abaixo. */
+export function faixa(nota: number): "alta" | "media" | "baixa" {
+  if (nota >= 70) return "alta";
+  if (nota >= 40) return "media";
+  return "baixa";
+}
 
 /** O arquivo vai em base64 dentro do JSON: assim a API recebe tudo na memória, sem gravar arquivo. */
 function emBase64(arquivo: File): Promise<string> {

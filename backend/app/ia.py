@@ -51,7 +51,7 @@ todas as letras. A data de publicação não é prazo. Se a vaga não disser, nu
 
 
 # shortcut: o endereço e um site sem "http"/"www" (maria.dev) ainda vão para a IA; o nome só sai quando está
-# sozinho na primeira linha, como em quase todo currículo. Rever no pente fino antes de o repositório ficar público.
+# sozinho na primeira linha, como em quase todo currículo. Se o SmartCV for publicado na internet, rever isso.
 LINKEDIN = re.compile(r"(?:https?://)?(?:[\w-]+\.)?linkedin\.com/[\w./%-]*", re.I)
 GITHUB = re.compile(r"(?:https?://)?(?:www\.)?github\.com/[\w./%-]*", re.I)
 LINK = re.compile(r"(?:https?://|www\.)[\w./%?=&#~+:-]+", re.I)

@@ -79,6 +79,23 @@ def test_telefone_e_email_nao_vao_para_a_ia(telefone):
     assert "(2023 - 2027), 2024-2025" in pedido  # os anos do currículo continuam lá
 
 
+def test_nome_e_links_nao_vao_para_a_ia():
+    curriculo = (
+        "Maria Exemplo da Silva\n"
+        "linkedin.com/in/maria-exemplo | https://github.com/mariaexemplo | https://maria.example.com/portfolio\n"
+        "Resumo: Maria Exemplo da Silva, estudante de Engenharia de Software."
+    )
+    pedido = montar_pedido(curriculo, "Vaga de Python", [])
+    assert "maria" not in pedido.lower()
+    assert "[nome]\n[LinkedIn] | [GitHub] | [link]" in pedido
+    assert "Resumo: [nome], estudante de Engenharia de Software." in pedido
+
+
+def test_primeira_linha_que_nao_e_nome_continua_la():
+    pedido = montar_pedido("Currículo 2026 - Python e SQL\nMais texto", "Vaga de Python", [])
+    assert "Currículo 2026 - Python e SQL" in pedido
+
+
 @pytest.mark.parametrize(
     "resposta",
     [

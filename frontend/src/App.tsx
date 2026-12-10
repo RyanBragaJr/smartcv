@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type ClipboardEvent, type DragEvent, type S
 
 import { MAXIMO_VAGA, analisar, lerPrint, type Resultado } from "./api";
 import { curriculoDeExemplo, vagaDeExemplo } from "./exemplo";
-import { apagarHistorico, guardarAnalise, lerHistorico, tituloDaVaga } from "./historico";
+import { apagarHistorico, chaveDaVaga, guardarAnalise, lerHistorico, tituloDaVaga } from "./historico";
 import { PainelResultado } from "./PainelResultado";
 import { UltimasAnalises } from "./UltimasAnalises";
 
@@ -77,10 +77,18 @@ export default function App() {
     setErro("");
     try {
       const novo = await analisar(curriculo, textoDaVaga);
-      const vaga = tituloDaVaga(textoDaVaga);
+      const chave = chaveDaVaga(novo);
       // Procura a anterior antes de guardar a nova, senão a "anterior" seria ela mesma
-      setNotaAnterior(lerHistorico().find((item) => item.vaga === vaga)?.nota ?? null);
-      setHistorico(guardarAnalise({ quando: new Date().toISOString(), nota: novo.nota, vaga, arquivo: curriculo.name }));
+      setNotaAnterior(lerHistorico().find((item) => item.chave === chave)?.nota ?? null);
+      setHistorico(
+        guardarAnalise({
+          quando: new Date().toISOString(),
+          nota: novo.nota,
+          vaga: tituloDaVaga(textoDaVaga),
+          arquivo: curriculo.name,
+          chave,
+        }),
+      );
       setResultado(novo);
     } catch (falha) {
       setResultado(null);
@@ -246,7 +254,7 @@ export default function App() {
 
       <footer className="rodape">
         O PDF e o print ficam só na memória durante a análise, e o servidor não guarda nada (o histórico fica só
-        neste navegador). O texto do currículo, sem e-mail e telefone, a vaga e o print vão para a IA da Anthropic,
+        neste navegador). O texto do currículo, sem nome, links, e-mail e telefone, a vaga e o print vão para a IA da Anthropic,
         só para gerar a nota, as sugestões e o texto da vaga.
       </footer>
     </main>

@@ -1,6 +1,7 @@
 // As últimas análises ficam só neste navegador (localStorage): nada vai para o servidor.
 
-export type Analise = { quando: string; nota: number; vaga: string; arquivo: string };
+// vaga: o título para mostrar. chave: as palavras-chave da vaga, que dizem se duas análises são da mesma vaga.
+export type Analise = { quando: string; nota: number; vaga: string; arquivo: string; chave: string };
 
 const CHAVE = "smartcv:historico";
 const MAXIMO = 5;
@@ -35,7 +36,22 @@ export function apagarHistorico() {
   }
 }
 
-/** A primeira linha com texto da vaga, que quase sempre é o título: é por ela que duas análises são da "mesma vaga". */
+// Palavras de cargo. "Vaga" fica de fora: o menu do LinkedIn tem uma linha "Vagas".
+const CARGO = /est[aá]gi|desenvolvedor|developer|analista|engenheir|engineer|programador|trainee|j[uú]nior|t[eé]cnic|assistente/i;
+
+/** O título para mostrar na lista: com Ctrl+A a primeira linha costuma ser o menu do site, então prefere a
+ *  primeira linha com cara de cargo (duas palavras ou mais); se nenhuma tiver, fica a primeira linha. */
 export function tituloDaVaga(vaga: string) {
-  return (vaga.split("\n").find((linha) => linha.trim()) ?? "").trim().slice(0, 80);
+  const linhas = vaga.split("\n").map((linha) => linha.trim()).filter(Boolean);
+  const cargo = linhas.find((linha) => CARGO.test(linha) && linha.split(/\s+/).length >= 2);
+  return (cargo ?? linhas[0] ?? "").slice(0, 80);
+}
+
+/**
+ * O que identifica a vaga: as palavras-chave dela, achadas ou não no currículo. Com Ctrl+A a primeira linha
+ * costuma ser o menu do site, igual em toda vaga; as palavras-chave não mudam com o lixo em volta.
+ * shortcut: duas vagas diferentes com exatamente as mesmas palavras-chave contam como a mesma.
+ */
+export function chaveDaVaga({ encontradas, faltando }: { encontradas: string[]; faltando: string[] }) {
+  return [...encontradas, ...faltando].sort().join("|");
 }

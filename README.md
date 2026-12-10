@@ -50,3 +50,7 @@ O `.env` fica fora do Git e da imagem Docker. Para conferir a chave com uma aná
 ## Privacidade
 
 O PDF fica só na memória durante a análise. Não há banco de dados, e nenhum currículo de verdade entra no repositório. O texto do currículo, a vaga e o print vão para a API da Anthropic, só para gerar a nota, as sugestões e o texto da vaga. Antes disso, o nome (quando está sozinho na primeira linha), os links, o e-mail e o telefone do currículo são trocados por marcas como `[nome]` e `[e-mail]`: a IA não precisa deles para avaliar. O histórico das análises fica no `localStorage` do navegador de quem usa, com um botão para apagar.
+
+## Licença
+
+Todos os direitos reservados. O código está aqui só para consulta, como portfólio: não pode ser usado, copiado, modificado nem distribuído sem autorização por escrito. Veja o [LICENSE](LICENSE).

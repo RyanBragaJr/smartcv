@@ -132,7 +132,7 @@ function BotaoCopiar({ texto }: { texto: string }) {
   }
 
   return (
-    <button type="button" className="botao-secundario" onClick={copiar} aria-live="polite">
+    <button type="button" className="botao-secundario so-na-tela" onClick={copiar} aria-live="polite">
       {estado === "copiado" ? "Copiado!" : estado === "falhou" ? "Não deu para copiar" : "Copiar sugestões"}
     </button>
   );
@@ -175,7 +175,7 @@ export function PainelResultado({ resultado, notaAnterior }: { resultado: Result
         <div>
           <p className={`faixa faixa-${faixa(nota)}`}>{FAIXAS[faixa(nota)]}</p>
           <p className="justificativa">
-            {justificativa ?? "A IA não respondeu desta vez: a nota veio só das palavras-chave e do formato."}
+            {justificativa ?? "Análise sem a IA: a nota veio só das palavras-chave e do formato do currículo."}
           </p>
           {notaAnterior !== null && <Evolucao nota={nota} anterior={notaAnterior} />}
         </div>
@@ -226,6 +226,11 @@ export function PainelResultado({ resultado, notaAnterior }: { resultado: Result
           <p className="tudo-certo">Nenhum problema de formato: o ATS consegue ler o currículo inteiro.</p>
         )}
       </div>
+
+      {/* A janela de impressão do navegador já tem a opção "Salvar como PDF": não precisa de biblioteca */}
+      <button type="button" className="botao-secundario so-na-tela salvar" onClick={() => window.print()}>
+        Salvar em PDF ou imprimir
+      </button>
     </section>
   );
 }

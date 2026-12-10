@@ -9,7 +9,7 @@ function quando(iso: string) {
 export function UltimasAnalises({ itens, aoApagar }: { itens: Analise[]; aoApagar: () => void }) {
   if (itens.length === 0) return null;
   return (
-    <section className="cartao" aria-labelledby="titulo-historico">
+    <section className="cartao so-na-tela" aria-labelledby="titulo-historico">
       <div className="cartao-topo">
         <h2 id="titulo-historico">Suas últimas análises</h2>
         <button type="button" className="botao-link" onClick={aoApagar}>

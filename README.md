@@ -7,9 +7,15 @@ Confere se um currículo passa no filtro automático (ATS) de uma vaga. Você en
 - os problemas de formato que o ATS não lê (texto que não sai do PDF, duas colunas, seções faltando);
 - sugestões de reescrita que não inventam experiência;
 - quando a vaga diz até quando aceita inscrições, quantos dias faltam para estudar o que o currículo não tem, com um link para material gratuito e oficial de cada palavra-chave que falta;
-- as últimas 5 análises (guardadas só no navegador), para ver a nota subir depois de ajustar o currículo, e um botão para copiar as sugestões.
+- as últimas 5 análises (guardadas só no navegador), para ver a nota subir depois de ajustar o currículo, um botão para copiar as sugestões e outro para salvar o resultado em PDF.
 
 Quem só quer ver o SmartCV funcionando pode clicar em "Testar com um exemplo": ele analisa um currículo fictício (Maria Exemplo) contra uma vaga fictícia.
+
+![A página inicial com o exemplo carregado: o PDF da Maria Exemplo e a descrição de uma vaga fictícia de estágio](docs/formulario.png)
+
+![O resultado do exemplo, sem a chave da IA: nota 75, 6 de 8 palavras-chave, e AWS e Scrum com links para estudar](docs/resultado.png)
+
+Os dois prints são do exemplo rodando sem a chave da IA. Com a chave, o resultado ganha a opinião do Claude, as sugestões de reescrita e o aviso de prazo.
 
 ## Como rodar
 
@@ -22,7 +28,7 @@ cd backend && uv sync && uv run uvicorn app.main:app --reload   # API em http://
 cd frontend && npm install && npm run dev                       # site em http://localhost:5173
 ```
 
-Testes da API: `cd backend && uv run pytest`. Os testes simulam o Claude e nunca gastam crédito.
+Testes da API: `cd backend && uv run pytest`. Os testes simulam o Claude e nunca gastam crédito. Testes do site: `cd frontend && npm test`. O CI do GitHub roda os dois a cada push.
 
 ### A chave da IA
 

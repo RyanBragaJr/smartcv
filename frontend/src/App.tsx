@@ -162,7 +162,7 @@ export default function App() {
         </span>
       </header>
 
-      <section className="abertura">
+      <section className="abertura so-na-tela">
         <h1>Seu currículo passa no filtro da vaga?</h1>
         <p className="chamada">
           Muitas empresas usam um robô (o ATS) para separar currículos antes de alguém ler. O SmartCV compara o seu
@@ -175,7 +175,7 @@ export default function App() {
         </ol>
       </section>
 
-      <form className="cartao formulario" onSubmit={enviar}>
+      <form className="cartao formulario so-na-tela" onSubmit={enviar}>
         <div className="formulario-topo">
           <h2>Nova análise</h2>
           <button type="button" className="botao-link" onClick={usarExemplo} disabled={ocupado}>
@@ -239,7 +239,7 @@ export default function App() {
       </form>
 
       {erro && (
-        <p className="erro" role="alert">
+        <p className="erro so-na-tela" role="alert">
           {erro}
         </p>
       )}
@@ -252,7 +252,7 @@ export default function App() {
         }}
       />
 
-      <footer className="rodape">
+      <footer className="rodape so-na-tela">
         O PDF e o print ficam só na memória durante a análise, e o servidor não guarda nada (o histórico fica só
         neste navegador). O texto do currículo, sem nome, links, e-mail e telefone, a vaga e o print vão para a IA da Anthropic,
         só para gerar a nota, as sugestões e o texto da vaga.

@@ -1,4 +1,4 @@
-# Roda a cada push e pull request: testes da API, lint e build do site e o build das imagens Docker
+# Roda a cada push e pull request: testes da API, lint, testes e build do site e o build das imagens Docker
 name: CI
 
 on:
@@ -37,6 +37,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
 
   docker:

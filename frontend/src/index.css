@@ -708,6 +708,58 @@ textarea::placeholder {
   }
 }
 
+.salvar {
+  justify-self: start;
+}
+
+/* Impressão e "Salvar como PDF": só a marca e o resultado, em fundo branco e com cores mais escuras para o papel */
+@media print {
+  :root {
+    --fundo: #fff;
+    --superficie: #fff;
+    --superficie-2: #e5e7eb;
+    --borda: #d1d5db;
+    --borda-forte: #9ca3af;
+    --texto: #111827;
+    --texto-suave: #4b5563;
+    --destaque: #0f766e;
+    --destaque-suave: #ccfbf1;
+    --amarelo: #b45309;
+    --amarelo-suave: #fef3c7;
+    --vermelho: #b91c1c;
+    --vermelho-suave: #fee2e2;
+    color-scheme: light;
+  }
+
+  /* Sem isto o navegador tira os fundos e o anel da nota sai sem cor */
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    background: none;
+  }
+
+  .so-na-tela {
+    display: none;
+  }
+
+  .pagina {
+    max-width: none;
+    padding: 0;
+    gap: 1rem;
+  }
+
+  .cartao {
+    break-inside: avoid;
+  }
+
+  .medidor-arco {
+    animation: none;
+  }
+}
+
 /* Quem pediu menos movimento no sistema não vê o arco crescer nem a barra correr */
 @media (prefers-reduced-motion: reduce) {
   .medidor-arco,

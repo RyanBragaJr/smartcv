@@ -31,6 +31,24 @@ def test_acha_termos_com_simbolos():
     assert achar("C#, C++, .NET e CI/CD") == {"C#", "C++", ".NET", "CI/CD"}
 
 
+def test_acha_termos_de_seguranca():
+    texto = "Cibersegurança, pentests, OWASP Top 10, ISO/IEC 27001:2022, redes TCP/IP e resposta à incidentes"
+    assert achar(texto) == {
+        "Segurança da informação",
+        "Pentest",
+        "OWASP",
+        "ISO 27001",
+        "Redes de computadores",
+        "Resposta a incidentes",
+    }
+
+
+def test_termos_de_seguranca_nao_acham_palavras_comuns():
+    # Cada pedaço parece um termo de segurança, mas não é: nenhum pode virar palavra-chave
+    texto = "Faço networking nas redes sociais, sou sócio do clube, guardo IDs e IPs, CEP 27001-120, segurança do trabalho"
+    assert achar(texto) == set()
+
+
 def test_curriculo_completo_nao_tem_alertas():
     texto = normalizar("\n".join(CURRICULO_COMPLETO))
     assert alertas_de_formato(Pdf(texto, 1, duas_colunas=False), texto) == []
